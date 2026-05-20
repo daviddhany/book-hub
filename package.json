@@ -1,0 +1,14 @@
+{
+  "name": "book-directory-app",
+  "version": "1.0.0",
+  "description": "Book Directory with React frontend, Node/Express backend, and MongoDB database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "mongoose": "^8.17.2",
+    "dotenv": "^16.4.7"
+  }
+}

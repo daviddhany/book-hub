@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="logoo.png" type="image/png">    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookHub - Reviews</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-white bg-white mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">                            
+            <img src="logoo.png" alt="BookHub Logo" width="100" height="100" class="d-inline-block align-text-top">
+</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Home (Catalog)</a>
+                <a class="nav-link" href="/add-book">Add New Book</a>
+                <a class="nav-link active" href="/reviews">Book Reviews</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="react-reviews-root"></div>
+    </div>
+
+    <script type="text/babel">
+        function ReviewSystem() {
+            const [books, setBooks] = React.useState([]);
+            const [reviews, setReviews] = React.useState([]);
+            const [bookId, setBookId] = React.useState('');
+            const [reviewer, setReviewer] = React.useState('');
+            const [rating, setRating] = React.useState('');
+            const [comment, setComment] = React.useState('');
+            const [error, setError] = React.useState('');
+
+            const loadData = () => {
+                fetch('/api/books').then(res => res.json()).then(data => setBooks(data));
+                fetch('/api/reviews').then(res => res.json()).then(data => setReviews(data));
+            };
+
+            React.useEffect(() => { loadData(); }, []);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!bookId || !reviewer.trim() || !rating || !comment.trim()) {
+                    setError('All form fields are strictly required.');
+                    return;
+                }
+
+                fetch('/api/reviews', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ bookId, reviewer, rating, comment })
+                }).then(res => {
+                    if (res.ok) {
+                        loadData();
+                                    alert(`Review Added Successfully!\n\nBook ID: ${bookId}\nReviewer: ${reviewer}\nRating: ${rating}\nComment: ${comment}`);
+
+                        setBookId(''); setReviewer(''); setRating(''); setComment(''); setError('');
+                    }
+                });
+            };
+
+            return (
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <div class="card p-4 shadow-sm custom-card">
+                            <h3 class="text-warning">Leave a Review</h3>
+                            {error && <div class="alert alert-danger">{error}</div>}
+                            <form onSubmit={handleSubmit}>
+                                <div class="mb-3">
+                                    <label class="form-label">Select Book</label>
+                                    <select class="form-select" value={bookId} onChange={e => setBookId(e.target.value)}>
+                                        <option value="">-- Choose --</option>
+                                        {books.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Your Name</label>
+                                    <input type="text" class="form-control" value={reviewer} onChange={e => setReviewer(e.target.value)} />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Rating</label>
+                                    <select class="form-select" value={rating} onChange={e => setRating(e.target.value)}>
+                                        <option value="">-- Score --</option>
+                                        <option value="5">5 Stars</option>
+                                        <option value="4">4 Stars</option>
+                                        <option value="3">3 Stars</option>
+                                        <option value="2">2 Stars</option>
+                                        <option value="1">1 Stars</option>
+                                        
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Comment</label>
+                                    <textarea class="form-control" rows="3" value={comment} onChange={e => setComment(e.target.value)}></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100">Submit</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card p-4 shadow-sm custom-card">
+                            <h3 class="text-secondary">User Reviews</h3>
+                            {reviews.map(r => {
+                                const book = books.find(b => b.id === r.bookId);
+                                return (
+                                    <div key={r.id} class="p-3 mb-2 review-item shadow-sm">
+                                        <h6>{book ? book.title : 'Loading...'}</h6>
+                                        <p class="mb-1 italic">"{r.comment}"</p>
+                                        <small class="text-muted">By {r.reviewer} — <strong>{r.rating}/5 Stars</strong></small>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('react-reviews-root'));
+        root.render(<ReviewSystem />);
+    </script>
+</body>
+</html>

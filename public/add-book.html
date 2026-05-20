@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book</title>
+<link rel="icon" href="logoo.png" type="image/png">    
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-white bg-white mb-4 m">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                            <img src="logoo.png" alt="BookHub Logo" width="100" height="100" class="d-inline-block align-text-top">
+
+                </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/" >Home</a>
+                <a class="nav-link active" href="/add-book">Add New Book</a>
+                <a class="nav-link" href="/reviews">Book Reviews</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="react-add-book-root"></div>
+    </div>
+
+    <script type="text/babel">
+        function AddBookForm() {
+            const [title, setTitle] = React.useState('');
+            const [author, setAuthor] = React.useState('');
+            const [genre, setGenre] = React.useState('');
+            const [error, setError] = React.useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!title.trim() || !author.trim() || !genre) {
+                    setError('Please complete all book  inputs.');
+                    return;
+                }
+
+                fetch('/api/books', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, author, genre })
+                })
+                .then(async res => {
+                    const data = await res.json();
+                    if (res.ok) {            alert(`Book Added Successfully!\n\nTitle: ${title}\nAuthor: ${author}\nGenre: ${genre}`);
+
+
+                        window.location.href = "/";
+                    } else {
+                        setError(data.error);
+                    }
+                });
+            };
+
+            return (
+                <div class="card p-4 shadow-sm custom-card mx-auto" style={{maxWidth: '600px'}}>
+                    <h2 class="mb-4 text-success text-center">Add a New Book</h2>
+                    {error && <div class="alert alert-danger">{error}</div>}
+                    <form onSubmit={handleSubmit}>
+                        <div class="mb-3">
+                            <label class="form-label">Book Title</label>
+                            <input type="text" class="form-control" value={title} onChange={e => setTitle(e.target.value)} />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Author Name</label>
+                            <input type="text" class="form-control" value={author} onChange={e => setAuthor(e.target.value)} />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Genre</label>
+                            <select class="form-select" value={genre} onChange={e => setGenre(e.target.value)}>
+                                <option value="">-- Choose --</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Non-Fiction">Non-Fiction</option>
+                                <option value="Sci-Fi">Sci-Fi</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Save Book</button>
+                    </form>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('react-add-book-root'));
+        root.render(<AddBookForm />);
+    </script>
+</body>
+</html>
